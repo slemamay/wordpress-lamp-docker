@@ -24,6 +24,8 @@ services:
       WORDPRESS_DB_NAME: wordpress
       WORDPRESS_DB_USER: wpuser
       WORDPRESS_DB_PASSWORD: wppass
+    volumes:
+      - wordpress_files:/var/www/html
     networks:
       - wordpress_network
 
@@ -35,6 +37,8 @@ services:
       - wordpress
     ports:
       - "8080:80"
+    volumes:
+      - wordpress_files:/var/www/html:ro
     networks:
       - wordpress_network
 
@@ -45,3 +49,4 @@ networks:
 volumes:
   wordpress_db_data:
     external: true
+  wordpress_files:
