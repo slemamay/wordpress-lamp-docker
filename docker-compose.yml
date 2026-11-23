@@ -1,0 +1,47 @@
+services:
+  db:
+    build: ./database
+    container_name: wp_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppass
+    volumes:
+      - wordpress_db_data:/var/lib/mysql
+    networks:
+      - wordpress_network
+
+  wordpress:
+    build: ./wordpress
+    container_name: wp_app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppass
+    networks:
+      - wordpress_network
+
+  webserver:
+    build: ./webserver
+    container_name: wp_web
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    ports:
+      - "8080:80"
+    networks:
+      - wordpress_network
+
+networks:
+  wordpress_network:
+    external: true
+
+volumes:
+  wordpress_db_data:
+    external: true
