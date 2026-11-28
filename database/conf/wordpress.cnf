@@ -1,0 +1,22 @@
+# Configuration de MariaDB pour WordPress
+
+[mysqld]
+# Encodage pour gérer les accents et les emojis
+character-set-server = utf8mb4
+collation-server     = utf8mb4_unicode_ci
+
+# Accepter les connexions des autres conteneurs (ex : wordpress)
+bind-address = 0.0.0.0
+
+# Connexions plus rapides (pas de recherche DNS)
+skip-name-resolve
+
+# Taille maximale d'une requête (utile pour les gros imports)
+max_allowed_packet = 64M
+
+# Mémoire utilisée par InnoDB
+innodb_buffer_pool_size = 256M
+
+[client]
+# Encodage utilisé par défaut par les clients
+default-character-set = utf8mb4
