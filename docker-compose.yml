@@ -18,7 +18,8 @@ services:
     container_name: wp_app
     restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_NAME: wordpress
@@ -36,7 +37,7 @@ services:
     depends_on:
       - wordpress
     ports:
-      - "8080:80"
+      - "8089:80"
     volumes:
       - wordpress_files:/var/www/html:ro
     networks:
