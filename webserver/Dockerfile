@@ -1,6 +1,5 @@
 # ============================================================
 # Image "serveur web" : Nginx (reverse proxy FastCGI vers PHP-FPM)
-# Projet 1 - Membre 2
 # ============================================================
 FROM nginx:1.27-alpine
 
