@@ -1,4 +1,4 @@
-# Image de la base de données : MariaDB (Membre 3)
+# Image de la base de données : MariaDB
 
 # On part de l'image officielle MariaDB
 FROM mariadb:11.4
