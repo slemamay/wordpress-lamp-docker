@@ -2,7 +2,7 @@
 
 **Mini-projet · Langages évolués · ISG Tunis · Enseignant : Dr. BAATI · Décembre 2026**
 
-**Équipe :** [Membre 1 : NOM Prénom] · [Membre 2 : NOM Prénom] · [Membre 3 : NOM Prénom] · [Membre 4 : NOM Prénom]
+**Équipe :** [Membre 1 : May Slema] · [Membre 2 : Eya Maaroufi] · [Membre 3 : Wiem Amara] · [Membre 4 : Arij Hamdi]
 
 **Dépôt GitHub :** https://github.com/slemamay/wordpress-lamp-docker
 
@@ -59,7 +59,7 @@ La contrainte principale du sujet est que **tous les conteneurs doivent être co
 ### 2.1 Vue d'ensemble
 
 ```
-Navigateur --> http://localhost:8080
+Navigateur --> http://localhost:8089
                     |
                     v
 [ webserver ]  Nginx (port 80)            Dockerfile : webserver/
@@ -73,7 +73,7 @@ Navigateur --> http://localhost:8080
 
 ### 2.2 Rôle de chaque conteneur
 
-- **wp_web (Nginx)** : seul conteneur exposé à l'extérieur (port 8080 de l'hôte vers le port 80 du conteneur). Il sert directement les fichiers statiques et transmet les requêtes PHP au conteneur WordPress via le protocole FastCGI.
+- **wp_web (Nginx)** : seul conteneur exposé à l'extérieur (port 8089 de l'hôte vers le port 80 du conteneur). Il sert directement les fichiers statiques et transmet les requêtes PHP au conteneur WordPress via le protocole FastCGI.
 - **wp_app (PHP-FPM + WordPress)** : exécute le code PHP de WordPress. Il n'est pas exposé à l'extérieur : il n'est joignable que par Nginx, sur le réseau Docker.
 - **wp_db (MariaDB)** : stocke les articles, utilisateurs et réglages de WordPress. Il n'est lui non plus pas publié sur l'hôte.
 
@@ -120,7 +120,7 @@ wordpress-lamp-docker/
 - **Docker Desktop** (Windows/macOS) ou Docker Engine (Linux), qui inclut Docker Compose v2
 - **Git**
 - Une connexion Internet (téléchargement des images de base, de WordPress et des clés de sécurité)
-- Le port **8080** libre sur la machine hôte
+- Le port **8089** libre sur la machine hôte
 
 ### 3.2 Vérification de l'installation
 
@@ -143,7 +143,7 @@ docker volume create wordpress_db_data
 docker compose up -d --build
 ```
 
-Le site est ensuite accessible à l'adresse **http://localhost:8080**. Le premier démarrage prend environ une minute (construction des images, initialisation de la base, copie de WordPress).
+Le site est ensuite accessible à l'adresse **http://localhost:8089**. Le premier démarrage prend environ une minute (construction des images, initialisation de la base, copie de WordPress).
 
 ### 3.4 Arrêt du projet
 
@@ -163,7 +163,7 @@ Le sujet impose un réseau dédié à l'application. Nous avons créé un résea
 
 - **Isolation** : les trois conteneurs communiquent entre eux sans être mélangés avec les autres conteneurs de la machine.
 - **Résolution DNS automatique** : sur un réseau défini par l'utilisateur, Docker fournit un DNS interne. Les conteneurs se joignent par le **nom du service** : Nginx contacte `wordpress:9000` et WordPress contacte la base avec `WORDPRESS_DB_HOST=db`. Aucune adresse IP n'est écrite en dur.
-- **Sécurité** : seul le port 8080 de Nginx est publié sur l'hôte. Les ports 9000 (PHP-FPM) et 3306 (MariaDB) ne sont accessibles qu'à l'intérieur du réseau.
+- **Sécurité** : seul le port 8089 de Nginx est publié sur l'hôte. Les ports 9000 (PHP-FPM) et 3306 (MariaDB) ne sont accessibles qu'à l'intérieur du réseau.
 
 ### 4.2 Création et déclaration
 
@@ -412,7 +412,7 @@ services:
     depends_on:
       - wordpress
     ports:
-      - "8080:80"
+      - "8089:80"
     volumes:
       - wordpress_files:/var/www/html:ro
     networks:
@@ -435,7 +435,7 @@ volumes:
 - **`restart: unless-stopped`** : les conteneurs redémarrent automatiquement après une panne ou un redémarrage de la machine, sauf arrêt volontaire.
 - **`environment`** : transmet la configuration (identifiants de la base) aux conteneurs.
 - **`depends_on`** : définit l'ordre de démarrage. WordPress attend que la base soit **saine** (`service_healthy`, grâce au HEALTHCHECK de MariaDB) ; Nginx démarre après WordPress.
-- **`ports: "8080:80"`** : seul Nginx est publié sur l'hôte.
+- **`ports: "8089:80"`** : seul Nginx est publié sur l'hôte.
 - **`volumes`** : montage des deux volumes décrits à la section 5 ; Nginx monte `wordpress_files` en lecture seule.
 - **`networks`** : les trois services rejoignent le réseau dédié `wordpress_network`.
 
@@ -464,11 +464,9 @@ docker compose restart db      # redémarrer un seul service
 
 ### 10.2 Test 2 : accès à WordPress depuis le navigateur
 
-- **Procédure** : ouvrir http://localhost:8080.
+- **Procédure** : ouvrir http://localhost:8089.
 - **Résultat attendu** : la page d'installation de WordPress s'affiche, ce qui prouve que toute la chaîne fonctionne : Nginx reçoit la requête, la transmet à PHP-FPM, et WordPress se connecte à MariaDB.
 - **Installation** : choix de la langue, titre du site, compte administrateur, puis connexion au tableau de bord (`/wp-admin`).
-
-![Page d'installation de WordPress](screenshots/24-wp-installer.png)
 
 ![Tableau de bord WordPress](screenshots/25-wp-dashboard.png)
 
@@ -488,7 +486,7 @@ C'est le test central du sujet.
   2. `docker compose ps` : la liste est vide
   3. `docker volume ls` : les volumes existent toujours
   4. `docker compose up -d` : recréation des conteneurs
-  5. Recharger http://localhost:8080
+  5. Recharger http://localhost:8089
 - **Résultat attendu** : l'installation n'est pas à refaire ; l'article, l'image et le compte administrateur sont toujours présents.
 - **Explication** : les conteneurs ont été détruits, mais les données sont dans les volumes `wordpress_db_data` (base) et `wordpress_files` (fichiers). Au redémarrage, MariaDB retrouve ses données et le script d'entrée détecte que WordPress est déjà installé dans le volume.
 
@@ -528,7 +526,7 @@ C'est le test central du sujet.
 ### 11.4 Port 8080 déjà utilisé
 
 - **Problème** : au lancement, l'erreur `ports are not available: ... bind: Only one usage of each socket address` est apparue, car un autre programme de la machine utilisait déjà le port 8080. Les images étaient construites et la base était saine, mais Nginx ne pouvait pas démarrer.
-- **Solution** : identifier le programme (`netstat -ano | findstr :8080`) et l'arrêter, ou changer le port publié dans `docker-compose.yml` (par exemple `"8081:80"`), le site étant alors accessible sur http://localhost:8081.
+- **Solution** : identifier le programme (`netstat -ano | findstr :8080`) et l'arrêter, ou changer le port publié dans `docker-compose.yml`. Nous avons choisi `"8089:80"` : le site est donc accessible sur http://localhost:8089.
 
 ### 11.5 Remplissage unique du volume `wordpress_files`
 

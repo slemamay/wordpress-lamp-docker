@@ -6,7 +6,7 @@ Tous les conteneurs sont construits à partir de nos propres Dockerfile.
 
 ## Architecture
 
-    Navigateur --> http://localhost:8080
+    Navigateur --> http://localhost:8089
                         |
                         v
     [ webserver ]  Nginx (port 80)            Dockerfile : webserver/
@@ -54,7 +54,7 @@ Le réseau et le volume de la base sont déclarés `external` : chaque membre do
 
     docker compose up -d --build
 
-Le site est ensuite accessible sur http://localhost:8080
+Le site est ensuite accessible sur http://localhost:8089
 
 ## Arrêter le projet
 
